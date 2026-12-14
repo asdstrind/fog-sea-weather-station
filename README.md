@@ -48,7 +48,7 @@ The same wind pulls at the windsock, carries the spray and roughens the sea. Sno
 
 同一阵风吹起风袋，卷走浪花，也吹皱海面。雪在屋顶慢慢积起，回暖时从檐下滴落。镜像相机把窗灯映入起伏的海水。
 
-The browser builds the station and reef from geometry. Directional Gaussian splats sampled from their surfaces soften the edges of the solid forms. Depth testing keeps the layers in place as the camera turns. Stepped opacity and a pixel grid give the fog and spray their grain.
+The browser builds the station and reef from geometry. Directional Gaussian splats sampled from their surfaces soften the edges of the solid forms. Depth testing keeps the layers in place as the camera turns. Stepped opacity and a pixel grid give the fog and spray their grain. All stills and the animation were captured in the running scene.
 
 浏览器用程序搭建塔楼与礁石，在表面采样带方向的高斯斑点。镜头环绕时，深度测试维持前后遮挡。分级透明度与像素网格让雾气和浪花显出颗粒。所有截图和动图均取自实时场景。
 
@@ -76,4 +76,7 @@ The scene follows your clock. By default [GeoJS](https://www.geojs.io/) estimate
 [Weather data by Open-Meteo.com](https://open-meteo.com/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · Adapted to wind, swell, visibility and precipitation. [Free API for non-commercial use](https://open-meteo.com/en/terms).<br>
 天气数据经艺术化处理，影响风、浪、能见度与降水。免费天气接口仅限非商业用途。
 
-[Three.js · MIT](THREE-LICENSE.txt) · [GeoJS terms · 服务条款](https://www.geojs.io/tos/)
+[GeoJS terms · 服务条款](https://www.geojs.io/tos/)
+
+The [MIT license](third-party/three/LICENSE.txt) covers Three.js only. No open-source license has been granted for the artwork or its original code.<br>
+MIT 许可仅适用于 Three.js。作品及其原创代码未指定开源许可。
