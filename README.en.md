@@ -71,4 +71,4 @@ The [MIT license](third-party/three/LICENSE.txt) covers Three.js only. No open-s
 
 ---
 
-项目由gpt 6.3 astra驱动，非常好的模型
+This project is powered by GPT 6.3 Astra, an excellent model.
