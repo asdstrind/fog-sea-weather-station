@@ -4,24 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
   <meta name="theme-color" content="#254352">
-  <meta name="description" content="雾海气象站 · GeoJS IP city estimate. Weather data by Open-Meteo.com (CC BY 4.0) adapted to artistic light, swell and precipitation.">
-  <meta name="referrer" content="no-referrer">
-  <meta http-equiv="x-dns-prefetch-control" content="off">
-  <title>The Weather Station · 雾海气象站</title>
+  <meta name="description" content="固定雾夜的互动灯塔 · An interactive 3D weather station on a foggy night.">
+  <title>雾海气象站 · The Weather Station — Free</title>
   <link rel="icon" href="data:,">
   <style>
     html,body,canvas { margin:0; width:100%; height:100%; overflow:hidden; background:#254352; display:block }
-    canvas { user-select:none; -webkit-user-select:none }
+    canvas { touch-action:none; user-select:none; -webkit-user-select:none; cursor:grab }
+    canvas:active { cursor:grabbing }
   </style>
 </head>
-<body>
-  <canvas aria-label="雾海气象站">
-    <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>
-    (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>),
-    adapted to wind, sky and precipitation.
-    Approximate area by <a href="https://www.geojs.io/">GeoJS</a> using GeoLite by MaxMind.
-    <a href="./THREE-LICENSE.txt">Three.js license</a>
-  </canvas>
-  <script src="weather.js"></script>
-</body>
+<body><canvas aria-label="雾海气象站 · 拖动环视，点海面转动探照灯">WebGL 2 required. <a href="./THREE-LICENSE.txt">Three.js license</a></canvas><script src="weather.js"></script></body>
 </html>

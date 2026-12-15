@@ -1,6 +1,7 @@
 import { build } from 'esbuild'
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
+import { execFileSync } from 'node:child_process'
 
 const { outputFiles: [script] } = await build({
   entryPoints: ['src/main.js'],
@@ -28,3 +29,13 @@ await Promise.all([
   writeFile('dist/index.html', html.replace(entry, 'src="./weather.js?h=' + hash + '"')),
   copyFile(notice, 'dist/THREE-LICENSE.txt')
 ])
+
+// Only ship runtime files. Never include the sources, local captures or the
+// previous archive when rebuilding in a working directory.
+if (process.env.GITHUB_ACTIONS === 'true' || process.argv.includes('--zip')) {
+  await copyFile('project.json', 'dist/project.json')
+  await copyFile('media/fog-night.png', 'dist/preview.png')
+  const files = ['index.html', 'weather.js', 'project.json', 'preview.png', 'THREE-LICENSE.txt']
+  execFileSync(process.platform === 'win32' ? 'python' : 'python3',
+    ['-m', 'zipfile', '-c', 'FogSea-Free.zip', ...files], { cwd: 'dist', stdio: 'inherit' })
+}

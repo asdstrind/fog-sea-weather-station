@@ -1,0 +1,8 @@
+{
+  "title": "雾海气象站 · The Weather Station — Free",
+  "type": "web",
+  "file": "index.html",
+  "description": "固定雾夜。按住左键拖动环视，点海面引导探照灯，双击复位。\nA foggy night. Drag to orbit, click the water to aim the beam, double-click to reset.",
+  "preview": "preview.png",
+  "visibility": "private"
+}

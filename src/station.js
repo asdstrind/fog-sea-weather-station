@@ -234,8 +234,8 @@ function tower(p) {
   lamp.userData.dynamic = true
   rod(lamp, rim, [0, 0, -0.47], [0, 0, 0.2], 0.37, 12)
   rod(lamp, brass, [0, 0, 0.15], [0, 0, 0.245], 0.391, 12)
-  rod(lamp, { color: 0xffe5a0, emit: 2, pulse: 3 }, [0, 0, 0.25], [0, 0, 0.29], 0.313, 12)
-  glow(lamp, 0xffb960, 0, 0, 0.43, 3.9, 3)
+  rod(lamp, { color: 0xffe5a0, emit: 2 }, [0, 0, 0.25], [0, 0, 0.29], 0.313, 12)
+  glow(lamp, 0xffb960, 0, 0, 0.43, 3.9)
   return { beam, lamp }
 }
 function service(p) {

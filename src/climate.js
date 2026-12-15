@@ -20,7 +20,8 @@ export function conditions(t) {
     radar: -0.22 + t * 0.176,
     azimuth: 1.49 + 0.405 * Math.sin(t * 0.195 + 0.22),
     dip: 0.205 + 0.036 * Math.sin(t * 0.133),
-    squall: 0.49 + 0.36 * Math.sin(t * 0.059 - 0.74) + 0.135 * Math.sin(t * 0.161 + 1.1),
+    // Fixed mist. Wind still carries the spray and drives the instruments.
+    mist: 0.57,
     power: 0.962 + 0.021 * Math.sin(t * 2.91) + 0.017 * Math.sin(t * 6.37),
     pulse: 0.16 + 0.84 * Math.pow(0.5 + 0.5 * Math.cos(t * 2.7 - 0.5), 6)
   }
@@ -46,18 +47,8 @@ export function noiseTile() {
 }
 export function updateClimate(u, t, w) {
   u.uTime.value = t
-  u.uAir.value.set(w.travel, w.wind, w.squall, w.power)
+  u.uAir.value.set(w.travel, w.wind, w.mist, w.power)
   u.uPulse.value = w.pulse
-  u.uClock.value.set(w.day, w.amber, w.lamp, w.windows)
-  u.uFront.value.set(w.cloud, w.rain, w.snow, w.cover)
-  u.uOcean.value.set(w.fog, w.waves, w.flash, w.west)
-  u.uSun.value.copy(w.sun)
-  u.uBody.value.copy(w.body)
-  u.uRadio.value = w.signal
-  u.uTemperature.value = w.temp
-  u.uWet.value = w.wet
-  const angle = 0.238 + w.strike * 2.399963
-  u.uStorm.value.set(-Math.sin(angle), -0.02, -Math.cos(angle), w.strike)
   const dir = u.uDir.value
   dir.set(Math.sin(w.azimuth), -Math.tan(w.dip), Math.cos(w.azimuth)).normalize()
   u.uSource.value
@@ -68,28 +59,12 @@ export function updateClimate(u, t, w) {
 export const common = /* glsl */ `
 uniform sampler2D uNoise;
 uniform float uTime, uPulse;
-uniform vec4 uAir; // integrated wind, speed, weather front, generator
-uniform vec3 uDir,uSource,uSun,uBody;
-uniform vec4 uClock, uFront, uOcean, uStorm;
-uniform float uRadio, uTemperature, uWet;
-#define surfaceWater uWet
-#define sun uSun
-#define daylight uClock.x
-#define golden uClock.y
-#define lampOn uClock.z
-#define windowsOn uClock.w
-#define overcast uFront.x
-#define rainfall uFront.y
-#define snowfall uFront.z
-#define mantle uFront.w
-#define seaMist uOcean.x
-#define seaState uOcean.y
-#define flash uOcean.z
-#define dusk uOcean.w
+uniform vec4 uAir; // integrated wind, speed, mist, generator
+uniform vec3 uDir,uSource;
 uniform vec2 uSize;
 #define travel uAir.x
 #define wind uAir.y
-#define squall uAir.z
+#define mist uAir.z
 #define power uAir.w
 float sat(float x){return clamp(x,0.,1.);}
 float sq(float x){return x*x;}
@@ -109,22 +84,7 @@ float n3(vec3 p){
   vec2 rg=texture2D(uNoise,(i.xy+vec2(37.,17.)*i.z+f.xy+.5)/256.).rg;
   return mix(rg.x,rg.y,f.z);
 }
-// Shared blue fill, raking sun and diffuse storm light. All colours are
-// composed in the same perceptual working space as the enamel pigments.
-vec3 goldenHue(){return mix(vec3(1.,.654,.294),vec3(1.,.422,.247),dusk);}
-vec3 keyHue(){
-  vec3 hue=mix(vec3(.52,.723,.983),vec3(1.,.978,.866),daylight);
-  return mix(hue,1.19*goldenHue(),golden*(1.-.59*overcast));
-}
-vec3 skyFill(){
-  vec3 hue=mix(vec3(.328,.479,.699),vec3(1.102,1.153,1.143),daylight);
-  hue=mix(hue,vec3(.815,.684,.779),golden*.77);
-  return hue*(1.-.184*rainfall)+vec3(.12,.16,.23)*flash;
-}
-vec3 frothHue(){
-  return mix(vec3(.247,.439,.67),vec3(.965,1.,1.),daylight)
-    *(1.-.207*rainfall)+flash*vec3(.124,.158,.207);
-}
+const vec3 sun=vec3(-.748,.549,-.373);
 const vec3 honey=vec3(1.,.457,.115);
 uniform mat4 uBeamM;
 uniform sampler2D uBeamDepth;
@@ -139,47 +99,17 @@ float throughMist(vec3 p) {
   return smoothstep(-.00093,-.00022,diff);
 }
 float beamHit(vec3 p){
-  if(lampOn<.002) return 0.;
   vec3 v=p-uSource;
   float d=dot(uDir,v);
   float r=.27+max(0.,d)*.084;
   float q=dot(v-d*uDir,v-d*uDir)/(r*r);
-  return lampOn*exp2(-1.85*q)*smoothstep(0.,.55,d)*exp2(-.037*d)*throughMist(p);
+  return exp2(-1.85*q)*smoothstep(0.,.55,d)*exp2(-.037*d)*throughMist(p);
 }
-float circuit(float c){
-  if(c<.5)return windowsOn;
-  if(c<1.5)return uPulse;
-  if(c<2.5)return power*windowsOn;
-  if(c<3.5)return power*lampOn;
-  return abs(uRadio);
-}
+float circuit(float c){return c<.5?1.:c<1.5?uPulse:power;}
 `
 
-// The same spectral components place a launch or re-entry on the moving
-// surface, including at crossings of two different swell trains.
-const swells = [
-  [0.162, 0.401, 1.29, 0, 0.408],
-  [0.325, -0.288, 1.17, 0.9, 0.277],
-  [0.636, 0.425, 1.82, -1.7, 0.167],
-  [0.454, 1.223, 2.26, 0, 0.121],
-  [1.693, -0.688, 2.71, 0, 0.063],
-  [0.558, 2.13, 3.35, 0, 0.054]
-]
-export function waveHeight(p, t, extent) {
-  let h = 0
-  for (const [dx, dz, f, phase, amp] of swells) h += Math.sin(p.x * dx + p.z * dz + f * t + phase) * amp
-  return h * extent
-}
-const series = swells
-  .map(([dx, dz, f, phase, amp]) => `w+=wave(p,vec2(${dx},${dz}),${f}*t+(${phase.toFixed(2)}),${amp});`)
-  .join('\n')
 export const surf = /* glsl */ `
-uniform sampler2D uBathy,uCeiling;
-float ceiling(vec2 p) {
-  vec2 coord=p*vec2(.025,-.025)+.5;
-  if(max(abs(p.x),abs(p.y))>19.94)return -2.;
-  return 29.9-39.9*texture2D(uCeiling,coord).r;
-}
+uniform sampler2D uBathy;
 // Wavelength, phase velocity and direction are independent for each swell.
 // Return the vertical displacement, with its two analytic spatial derivatives.
 vec3 wave(vec2 p, vec2 k,float phase,float amplitude) {
@@ -188,9 +118,13 @@ vec3 wave(vec2 p, vec2 k,float phase,float amplitude) {
 }
 vec3 swell(vec2 p) {
   float t=uTime;
-  vec3 w=vec3(0.);
-  ${series}
-  return w*seaState;
+  vec3 w=wave(p,vec2(.162,.401),1.29*t,.408);
+  w+=wave(p,vec2(.325,-.288),1.17*t+.9,.277);
+  w+=wave(p,vec2(.636,.425),1.82*t-1.7,.167);
+  w+=wave(p,vec2(.454,1.223),2.26*t,.121);
+  w+=wave(p,vec2(1.693,-.688),2.71*t,.063);
+  w+=wave(p,vec2(.558,2.13),3.35*t,.054);
+  return w*(.74+.29*mist);
 }
 vec4 coast(vec2 p){return texture2D(uBathy,p/64.+.5);}
 `

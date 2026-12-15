@@ -1,74 +1,47 @@
-<h1 align="center">The Weather Station</h1>
+# The Weather Station · Free Edition
 
-<p align="center">
-  <a href="README.md">简体中文</a>　·　<strong>English</strong>
-</p>
+[简体中文](README.md)　·　**English**
 
-<p align="center">
-  <a href="https://asdstrind.github.io/fog-sea-weather-station/"><strong>Enter the scene ↗</strong></a>
-  &nbsp; · &nbsp;
-  <a href="https://asdstrind.github.io/fog-sea-weather-station/?offline">Enter without live weather</a>
-</p>
+[Open the scene](https://asdstrind.github.io/fog-sea-weather-station/)　·　[Download the free ZIP](https://asdstrind.github.io/fog-sea-weather-station/FogSea-Free.zip)
 
-[![Moonlight on the reef and a beam of light sweeping over the water](media/moon.png)](https://asdstrind.github.io/fog-sea-weather-station/?hour=0.35&weather=clear)
+[![The searchlight sweeps across the reef below the station’s warm windows](media/fog-night.png)](https://asdstrind.github.io/fog-sea-weather-station/)
 
-<p align="center">
-  A light crosses the water. By morning the lamp has come to rest, but the dish is still turning.
-</p>
+A radar dish turns above the roof. Fog drifts under the pier. Click a patch of open water and watch the searchlight linger there before it resumes its sweep.
 
-<p align="center">
-  <a href="https://asdstrind.github.io/fog-sea-weather-station/?hour=6.22&weather=clear"><img width="49%" src="media/radar.png" alt="First light on the radar dish"></a>
-  <a href="https://asdstrind.github.io/fog-sea-weather-station/?hour=1.88&weather=snow"><img width="49%" src="media/snow.png" alt="Snow on the steps below the cabin"></a>
-  <br>
-  <sub>06:13　First light　　　　　01:53　Snow on the pier</sub>
-</p>
+### Explore the station
 
-## At the water’s edge
-
-Click a patch of open water in daylight. Watch the second dolphin follow the first through its wake.
-
-<p align="center">
-  <a href="https://asdstrind.github.io/fog-sea-weather-station/?hour=12.26&weather=clear"><img src="media/passage.webp" width="704" alt="Two dolphins leap in succession beside the station"></a>
-</p>
-
-Use the left mouse button. The instruments are the controls.
-
-| Gesture | In the scene |
+| Gesture | What happens |
 | --- | --- |
-| Drag | Orbit the station and tilt the camera |
-| Click open water | Dolphins surface by day. At night the searchlight follows your click. |
-| Click the dish | Pass through sunset to midnight or through sunrise to noon |
-| Click the windsock | Clear → fog → storm → snow → automatic |
-| Hold the windsock still, then release | Switch between automatic weather and the offline cycle |
-| Double-click | Restore the opening view, local clock and automatic weather |
+| Drag with the left mouse button or one finger | Orbit the tower and adjust the viewing angle |
+| Click or tap open water | Aim the searchlight for a few seconds |
+| Double-click or double-tap | Return to the opening view |
 
-## Pixel Gaussian Splatting
+The free edition stays on one foggy night. The wind, waves, radar and searchlight keep moving. There is no day–night cycle, weather switching, local clock sync or live weather. The scene runs without location lookups or weather requests. It has no sound or on-screen controls.
 
-The same wind pulls at the windsock, carries the spray and roughens the sea. Snow settles on the roof and drips from the eaves as the air warms. A mirrored camera catches the windows in the moving water.
+### Run it locally
 
-The browser builds the station and reef from geometry. Directional Gaussian splats sampled from their surfaces soften the edges of the solid forms. Depth testing keeps the layers in place as the camera turns. Stepped opacity and a pixel grid give the fog and spray their grain. All stills and the animation were captured in the running scene.
+1. Download and extract the entire ZIP above. Keep the files together.
+2. **Browser** — Open `index.html` in a WebGL 2 browser with hardware acceleration enabled. The extracted scene works offline.
+3. **Wallpaper Engine for Windows** — Place the extracted files in `projects/myprojects/FogSeaFree/` inside the Wallpaper Engine installation. Both `project.json` and `index.html` should sit directly in that folder. Refresh the installed wallpapers list. Wallpaper Engine is sold separately.
 
-[Surface splats](src/splats.js)　/　[Sea](src/surfaces.js)　/　[Atmosphere](src/atmosphere.js)
+### Creator pages
 
-## Run locally
+The official creator pages for this project are [coinlearner on Afdian](https://afdian.com/a/coinlearner) and [The Weather Station on Patreon](https://www.patreon.com/c/FogSeaWeatherStation). The Patreon page is in preparation and may be inaccessible until launch.
 
-Use a hardware-accelerated WebGL 2 browser. With Node.js and npm installed, run these commands from the repository root.
+The Pro desktop edition is not yet on sale. Planned features include multiple weather settings, day and night controls and local clock sync. An earlier web experiment showed these effects. The current main branch and online demo both feature the free foggy night scene.
+
+### Build from source
+
+Use Node.js 24 and run the following in the repository root.
 
 ```sh
 npm ci
+npm test
 npm run build
 ```
 
-Open `dist/index.html` directly. Rebuild after editing `src/`. Each push to `main` builds and publishes `dist/` to GitHub Pages.
+Open `dist/index.html`. With Python 3 installed, `npm run build -- --zip` also creates the offline archive. GitHub Actions builds and deploys the site to GitHub Pages on pushes to `main`.
 
-## Weather & credits
+Three.js renders procedural geometry with [Gaussian splats](src/splats.js), [water reflections](src/surfaces.js) and [volumetric fog](src/atmosphere.js). Developed with coding assistance from GPT-6.3 Astra.
 
-The scene follows your clock. By default [GeoJS](https://www.geojs.io/) estimates the area from your public IP using GeoLite by MaxMind. The browser sends coordinates rounded to 0.1° to Open-Meteo. Both services see the request IP. If weather is unavailable, the station can run its own cycle. Append `?offline` to skip both services.
-
-[Weather data by Open-Meteo.com](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), adapted to wind, swell, visibility and precipitation. [Free API for non-commercial use](https://open-meteo.com/en/terms) · [GeoJS terms](https://www.geojs.io/tos/)
-
-The [MIT license](third-party/three/LICENSE.txt) covers Three.js only. No open-source license has been granted for the artwork or its original code.
-
----
-
-This project is powered by GPT 6.3 Astra, an excellent model.
+The [MIT license](third-party/three/LICENSE.txt) applies to Three.js only. No open-source license has been assigned to the original artwork or project code.

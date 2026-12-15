@@ -25,7 +25,7 @@ export function leftButton(canvas, { point, reset, drag, endDrag, stop }) {
     stop()
   }
   function press(e) {
-    if (blocked || e.sourceCapabilities?.firesTouchEvents) return
+    if (blocked || (!e.pointerType && e.sourceCapabilities?.firesTouchEvents)) return
     if (e.button !== 0 || e.buttons & ~1) {
       if (down) cancel()
       return
@@ -51,13 +51,13 @@ export function leftButton(canvas, { point, reset, drag, endDrag, stop }) {
     p.moved = now
   }
   function move(e) {
-    if (!down || e.sourceCapabilities?.firesTouchEvents) return
+    if (!down || (!e.pointerType && e.sourceCapabilities?.firesTouchEvents)) return
     if (e.buttons & ~1) return cancel()
     track(down, e.clientX, e.clientY, performance.now())
   }
   function release(e) {
     const p = down
-    if (!p || e.sourceCapabilities?.firesTouchEvents) return
+    if (!p || (!e.pointerType && e.sourceCapabilities?.firesTouchEvents)) return
     if (e.button !== 0 || e.buttons & ~1) return cancel()
     const now = performance.now()
     // Some hosts coalesce the whole motion into the final release. Include
@@ -76,13 +76,22 @@ export function leftButton(canvas, { point, reset, drag, endDrag, stop }) {
   addEventListener('mousedown', press, true)
   addEventListener('mousemove', move, true)
   addEventListener('mouseup', release, true)
+  // Touch and pen use pointer capture. Mouse input stays on the host path.
   canvas.addEventListener('pointerdown', (e) => {
-    if (e.pointerType && e.pointerType !== 'mouse') e.preventDefault()
+    if (!e.isPrimary || e.pointerType === 'mouse' || !e.pointerType) return
+    e.preventDefault()
+    canvas.setPointerCapture(e.pointerId)
+    press(e)
   })
+  for (const [event, handle] of [['pointermove', move], ['pointerup', release]]) {
+    canvas.addEventListener(event, (e) => {
+      if (e.isPrimary && e.pointerType && e.pointerType !== 'mouse') handle(e)
+    })
+  }
   addEventListener(
     'pointercancel',
     (e) => {
-      if (e.pointerType === 'mouse' && down) cancel()
+      if (e.isPrimary && down) cancel()
     },
     true
   )

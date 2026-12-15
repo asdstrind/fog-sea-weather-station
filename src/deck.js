@@ -119,16 +119,6 @@ function stair(p) {
     n = 16
   const run = (end - start) / n,
     rise = (TOP - PIER) / n
-  // Two hooded step lights on the inner posts throw a pool down the run.
-  for (const [x, y] of [
-    [-1.48, 3.996],
-    [0.66, 2.551]
-  ]) {
-    box(p, iron, x, y + 0.044, 3.827, 0.319, 0.182, 0.21)
-    box(p, steel, x, y + 0.143, 3.835, 0.356, 0.043, 0.236)
-    box(p, { color: 0xffc887, emit: 1.27 }, x, y - 0.057, 3.861, 0.243, 0.068, 0.163)
-    glow(p, 0xffb05e, x, y - 0.093, 3.947, 0.883)
-  }
   for (const z of [3.76, 4.94]) {
     beam(p, steel, [start - 0.04, TOP - 0.12, z], [end + 0.04, PIER - 0.12, z], 0.22, 0.1)
     beam(p, iron, [start - 0.04, TOP - 0.21, z], [end + 0.04, PIER - 0.21, z], 0.05, 0.15)

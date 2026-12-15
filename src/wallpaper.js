@@ -1,7 +1,7 @@
 // One frame pump for both Wallpaper Engine's Chromium host and a local file.
 // Use the host's dynamic FPS limit. The absolute deadline preserves cadence
 // when the refresh rate is not an integer multiple of the chosen frame rate.
-export function wallpaper({ animate, draw, actions, controls, resume }) {
+export function wallpaper({ animate, draw, controls }) {
   let fps = 30,
     paused = false,
     hidden = document.hidden,
@@ -10,7 +10,6 @@ export function wallpaper({ animate, draw, actions, controls, resume }) {
     ticket = null,
     due = 0,
     last = null
-  let lightning = true
   const blocked = () => paused || hidden || lost
   function tick(now) {
     ticket = null
@@ -27,7 +26,6 @@ export function wallpaper({ animate, draw, actions, controls, resume }) {
   function sync() {
     const stop = blocked()
     controls.pause(stop)
-    actions.pause(stop)
     if (running === (animate && !stop)) return
     running = !stop && animate
     last = null
@@ -35,7 +33,6 @@ export function wallpaper({ animate, draw, actions, controls, resume }) {
     if (ticket !== null) cancelAnimationFrame(ticket)
     ticket = null
     if (running) {
-      resume()
       ticket = requestAnimationFrame(tick)
     }
   }
@@ -47,10 +44,6 @@ export function wallpaper({ animate, draw, actions, controls, resume }) {
         fps = Math.max(1, Math.min(360, limit))
         due = 0
       }
-    },
-    applyUserProperties(properties) {
-      if (typeof properties?.realweather?.value === 'boolean') actions.setNetwork(properties.realweather.value)
-      if (typeof properties?.lightning?.value === 'boolean') lightning = properties.lightning.value
     },
     setPaused(value) {
       paused = !!value
@@ -72,8 +65,6 @@ export function wallpaper({ animate, draw, actions, controls, resume }) {
   })
   sync()
   return {
-    canFlash: () => lightning,
-    stopped: blocked,
-    state: () => ({ fps, paused, hidden, lost, running, lightning })
+    state: () => ({ fps, paused, hidden, lost, running })
   }
 }
