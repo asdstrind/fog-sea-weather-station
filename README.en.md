@@ -2,35 +2,57 @@
 
 [简体中文](README.md)　·　**English**
 
-[Open the scene](https://asdstrind.github.io/fog-sea-weather-station/)　·　[Download the free ZIP](https://asdstrind.github.io/fog-sea-weather-station/FogSea-Free.zip)
+**[Play online](https://asdstrind.github.io/fog-sea-weather-station/)**　·　[Free ZIP](https://asdstrind.github.io/fog-sea-weather-station/FogSea-Free.zip)　·　[Full-size still](media/fog-night.png)
 
-[![The searchlight sweeps across the reef below the station’s warm windows](media/fog-night.png)](https://asdstrind.github.io/fog-sea-weather-station/)
+<p align="center">
+  <a href="https://asdstrind.github.io/fog-sea-weather-station/"><img src="media/free-searchlight.gif" width="100%" alt="Free edition. The searchlight picks out a patch of water as waves break on the reef and the radar dish turns."></a>
+</p>
 
-A radar dish turns above the roof. Fog drifts under the pier. Click a patch of open water and watch the searchlight linger there before it resumes its sweep.
+Click the sea to aim the searchlight. It lingers on the waves for a few seconds, then resumes its slow sweep through the fog.
 
-### Explore the station
+The Weather Station is an interactive 3D wallpaper rendered in real time. **The web demo and free ZIP both stay on this foggy night.** The waves roll in, the windsock flutters and the radar turns. The scene is silent and has no on-screen menus. The free edition makes no location or weather requests and runs offline after extraction.
 
-| Gesture | What happens |
+| On the reef | Gesture |
 | --- | --- |
-| Drag with the left mouse button or one finger | Orbit the tower and adjust the viewing angle |
-| Click or tap open water | Aim the searchlight for a few seconds |
-| Double-click or double-tap | Return to the opening view |
+| Orbit the tower and tilt the view | Drag with the left mouse button or one finger |
+| Aim the searchlight | Click or tap open water |
+| Restore the opening view | Double-click or double-tap |
 
-The free edition stays on one foggy night. The wind, waves, radar and searchlight keep moving. There is no day–night cycle, weather switching, local clock sync or live weather. The scene runs without location lookups or weather requests. It has no sound or on-screen controls.
+## Pro desktop preview
 
-### Run it locally
+The tower lights come on as the sun slips below the horizon. By morning, the station casts a reflection on the water again.
 
-1. Download and extract the entire ZIP above. Keep the files together.
-2. **Browser** — Open `index.html` in a WebGL 2 browser with hardware acceleration enabled. The extracted scene works offline.
-3. **Wallpaper Engine for Windows** — Place the extracted files in `projects/myprojects/FogSeaFree/` inside the Wallpaper Engine installation. Both `project.json` and `index.html` should sit directly in that folder. Refresh the installed wallpapers list. Wallpaper Engine is sold separately.
+<p align="center">
+  <img src="media/pro-day-cycle.gif" width="100%" alt="Pro time-lapse. A red sunset gives way to moonlight, then the clouds catch the first light of dawn and the sky turns blue.">
+  <br>
+  <sub>Dusk　→　Night　→　Dawn　→　Day</sub>
+</p>
 
-### Creator pages
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="media/pro-morning-mist.gif" width="100%" alt="Morning mist parts to reveal sunlight on the distant water."><br><strong>Sea fog</strong> · First light at sea</td>
+    <td width="50%" valign="top"><img src="media/pro-dolphins.gif" width="100%" alt="Two dolphins leap in turn beside the reef, leaving rings on the water."><br><strong>Clear skies</strong> · Two dolphins surface</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="media/pro-storm.gif" width="100%" alt="A single flash of lightning lights the clouds and waves in a downpour."><br><strong>Storm</strong> · Lightning over the reef</td>
+    <td width="50%" valign="top"><img src="media/pro-snowmelt.gif" width="100%" alt="Snow builds up on the station and pier, then melts to reveal the red roof."><br><strong>Snow</strong> · A thaw on the red roof</td>
+  </tr>
+</table>
 
-The official creator pages for this project are [coinlearner on Afdian](https://afdian.com/a/coinlearner) and [The Weather Station on Patreon](https://www.patreon.com/c/FogSeaWeatherStation). The Patreon page is in preparation and may be inaccessible until launch.
+In Pro, click the radar dish to cycle through four times of day or the windsock to change the weather. Click the water beyond the pier in daylight and two dolphins leap out in turn. The light can follow your device clock. Weather cycles offline by default, with the option to sync to a regional forecast for the current hour.
 
-The Pro desktop edition is not yet on sale. Planned features include multiple weather settings, day and night controls and local clock sync. An earlier web experiment showed these effects. The current main branch and online demo both feature the free foggy night scene.
+These five Pro animations were rendered offline from the desktop edition. The lighting, weather transitions and snow cycle are sped up. The free download does not include the time controls, weather changes or dolphins.
 
-### Build from source
+The Pro desktop edition is not yet on sale. Follow [coinlearner on Afdian](https://afdian.com/a/coinlearner) or [The Weather Station on Patreon](https://www.patreon.com/c/FogSeaWeatherStation) for release updates. The Patreon page may be unavailable until launch.
+
+## Run the free edition
+
+Extract [FogSea-Free.zip](https://asdstrind.github.io/fog-sea-weather-station/FogSea-Free.zip) and keep all five files together.
+
+- **Browser** Open `index.html` in a WebGL 2 browser with hardware acceleration enabled.
+- **Wallpaper Engine for Windows** Place the files in `projects/myprojects/FogSeaFree/` inside the installation directory. Both `project.json` and `index.html` should sit directly in that folder. Refresh the Installed tab and select the wallpaper. Wallpaper Engine is sold separately.
+
+## Build from source
 
 Use Node.js 24 and run the following in the repository root.
 
