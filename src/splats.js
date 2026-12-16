@@ -170,12 +170,12 @@ export function spray(u, edges) {
     p+=drift;
     float y=sw.x-.142+age*(1.-age)*5.4*impulse*code.z;
     pos=vec3(p.x,y,p.y);
-    float mist=step(.84,code.z);
-    float radius=(.044+code.y*.126)*(1.+mist*1.5*age);
+    float fineSpray=step(.84,code.z);
+    float radius=(.044+code.y*.126)*(1.+fineSpray*1.5*age);
     ex=eyeX*radius;
     ey=eyeY*radius*(.64+.61*code.x);
     tint=vec4(mix(vec3(.59,.863,.87),vec3(1.,1.,.96),code.w),
-              (1.-age*age)*(.35+impact*.81)*(1.-mist*.58));
+              (1.-age*age)*(.35+impact*.81)*(1.-fineSpray*.58));
   `
   )
 }
