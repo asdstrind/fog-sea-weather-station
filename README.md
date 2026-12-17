@@ -43,7 +43,9 @@
 
 以上五张 Pro 动图由桌面版离线逐帧渲染，昼夜、天气过渡和积雪过程经过加速。免费版不含这些时段、天气变化或海豚互动。
 
-Pro 桌面版尚未上架。发布动态请关注 [爱发电 · coinlearner](https://afdian.com/a/coinlearner) 或 [Patreon · The Weather Station](https://www.patreon.com/c/FogSeaWeatherStation)。Patreon 页面开放前可能无法访问。
+**购买 Pro 桌面版**　[爱发电](https://afdian.com/item/145091ccf82e11f1ae6c52540083324c) · [Patreon](https://www.patreon.com/StrindStudio/posts/weather-station-178285859)
+
+Strind Studio 在两个平台提供相同的版本，任选其一购买即可，无需订阅。
 
 ## 使用免费版
 

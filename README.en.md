@@ -43,7 +43,9 @@ In Pro, click the radar dish to cycle through four times of day or the windsock 
 
 These five Pro animations were rendered offline from the desktop edition. The lighting, weather transitions and snow cycle are sped up. The free download does not include the time controls, weather changes or dolphins.
 
-The Pro desktop edition is not yet on sale. Follow [coinlearner on Afdian](https://afdian.com/a/coinlearner) or [The Weather Station on Patreon](https://www.patreon.com/c/FogSeaWeatherStation) for release updates. The Patreon page may be unavailable until launch.
+**Buy the Pro desktop edition**　[Patreon](https://www.patreon.com/StrindStudio/posts/weather-station-178285859) · [Afdian](https://afdian.com/item/145091ccf82e11f1ae6c52540083324c)
+
+Strind Studio offers the same edition on both platforms. Choose either one for a one-time purchase. No subscription is required.
 
 ## Run the free edition
 
