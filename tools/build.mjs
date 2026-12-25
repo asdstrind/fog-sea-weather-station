@@ -34,7 +34,7 @@ await Promise.all([
 // previous archive when rebuilding in a working directory.
 if (process.env.GITHUB_ACTIONS === 'true' || process.argv.includes('--zip')) {
   await copyFile('project.json', 'dist/project.json')
-  await copyFile('media/fog-night.png', 'dist/preview.png')
+  await copyFile('media/clear-night.png', 'dist/preview.png')
   const files = ['index.html', 'weather.js', 'project.json', 'preview.png', 'THREE-LICENSE.txt']
   execFileSync(process.platform === 'win32' ? 'python' : 'python3',
     ['-m', 'zipfile', '-c', 'FogSea-Free.zip', ...files], { cwd: 'dist', stdio: 'inherit' })

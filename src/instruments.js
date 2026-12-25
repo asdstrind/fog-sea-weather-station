@@ -247,6 +247,10 @@ function lattice(root) {
   glow(frame, 0xff371a, -0.986, 9.275, 0, 1.83, 1)
   cylinder(frame, enamel, 0.996, 9.168, 0, 0.061, 0.086, 0.38, 8)
   cylinder(frame, graphite, 0.996, 9.796, 0, 0.014, 0.027, 1.055, 6)
+  // Receiver pilot light on the shorter antenna. Dark when disconnected.
+  cylinder(frame, graphite, 0.996, 9.51, 0, 0.136, 0.145, 0.172, 8)
+  ball(frame, { color: 0x79ffe1, emit: 1.85, pulse: 4 }, 0.996, 9.66, 0, 0.115, 0.151, 0.115)
+  glow(frame, 0x31fdd1, 0.996, 9.67, 0, 2.12, 4)
   return frame
 }
 
@@ -307,7 +311,7 @@ function windSock(frame) {
   geo.setAttribute('color', colors)
   geo.setIndex(ids)
   geo.boundingSphere = new T.Sphere(new T.Vector3(-1.03, 0, 0), 1.95)
-  const cloth = dynamic(mesh(throat, 0xffffff, geo))
+  const cloth = dynamic(mesh(throat, { color: 0xffffff, kind: -0.25 }, geo))
   cloth.userData.deform = true
   const along = new T.Vector3(),
     up = new T.Vector3(),

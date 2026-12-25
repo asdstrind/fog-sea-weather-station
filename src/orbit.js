@@ -5,7 +5,7 @@ const clamp = T.MathUtils.clamp
 const rad = Math.PI / 180
 const initial = () => ({ yaw: 31 * rad, pitch: 23 * rad, r: 54, pan: 2.22, height: 5.84 })
 const approach = (a, b, f) => a + (b - a) * f
-export function orbit(canvas, cam, measure, structures) {
+export function orbit(canvas, cam, measure, actions) {
   const state = initial(),
     goal = initial()
   const vel = new T.Vector2()
@@ -18,19 +18,18 @@ export function orbit(canvas, cam, measure, structures) {
     goal.r = clamp(goal.r, 20, 76)
   }
   function reset() {
+    actions.reset()
     Object.assign(goal, initial())
     goal.yaw += Math.round((state.yaw - goal.yaw) / (Math.PI * 2)) * Math.PI * 2
     vel.set(0, 0)
     if (aim) aim = { start: heading, angle: heading, dip, startDip: dip, t: measure() - 4.8 }
   }
-  function point(x, y, hold) {
+  function point(x, y, hold, mouse) {
     const ray = new T.Raycaster()
     ray.setFromCamera({ x: (x / innerWidth) * 2 - 1, y: 1 - (y / innerHeight) * 2 }, cam)
     const pt = ray.ray.intersectPlane(new T.Plane(v(0, 1, 0), 0), v())
-    if (hold || !pt) return
-    const hit = ray.intersectObject(structures, true)[0]
-    if (hit && hit.distance < pt.distanceTo(ray.ray.origin) - 0.2) return
-    if (Math.hypot(pt.x - 3.06, pt.z + 1.55) > 3.3) {
+    if (actions.touch(ray, pt, hold, mouse)) return
+    if (pt && Math.hypot(pt.x - 3.06, pt.z + 1.55) > 3.3) {
       const reach = Math.hypot(pt.x - 3.06, pt.z + 1.55) - 2.58
       aim = {
         start: heading,
@@ -89,6 +88,7 @@ export function orbit(canvas, cam, measure, structures) {
       .add(v(side * Math.cos(pitch), Math.sin(pitch), front * Math.cos(pitch)).multiplyScalar(distance))
     cam.lookAt(at)
     cam.updateMatrixWorld()
+    if (w.lamp < 0.01) aim = null
     if (aim) {
       const age = t - aim.t
       const approachWeight = T.MathUtils.smoothstep(age, 0, 1.83)
@@ -99,7 +99,7 @@ export function orbit(canvas, cam, measure, structures) {
       w.azimuth = approach(turn, w.azimuth + (aim.branch || 0), leave)
       if (age > 8.34) aim = null
     }
-    // Limit the angular speed when a second click interrupts a sweep.
+    // Slew the physical mount back to its parked angle at daylight.
     if (dt > 0) {
       w.azimuth = heading + clamp(nearest(heading, w.azimuth) - heading, -2.39 * dt, 2.39 * dt)
       w.dip = dip + clamp(w.dip - dip, -1.218 * dt, 1.218 * dt)
@@ -111,12 +111,6 @@ export function orbit(canvas, cam, measure, structures) {
   return {
     update,
     pause: input.pause,
-    pose(p) {
-      Object.assign(state, initial(), p)
-      Object.assign(goal, state)
-      vel.set(0, 0)
-      aim = null
-    },
     state
   }
 }

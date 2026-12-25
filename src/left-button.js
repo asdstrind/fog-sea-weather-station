@@ -15,9 +15,9 @@ export function leftButton(canvas, { point, reset, drag, endDrag, stop }) {
   }
   function commit() {
     if (!tap) return
-    const { x, y } = tap
+    const { x, y, mouse } = tap
     discardTap()
-    point(x, y, false)
+    point(x, y, false, mouse)
   }
   function cancel() {
     discardTap()
@@ -37,7 +37,8 @@ export function leftButton(canvas, { point, reset, drag, endDrag, stop }) {
     if (second) discardTap()
     else commit()
     stop()
-    down = { second, x, y, start: t, moved: t, dragging: false }
+    const mouse = !e.pointerType || e.pointerType === 'mouse'
+    down = { second, x, y, mouse, start: t, moved: t, dragging: false }
   }
   function track(p, x, y, now) {
     const dx = x - p.x,
@@ -66,9 +67,9 @@ export function leftButton(canvas, { point, reset, drag, endDrag, stop }) {
     track(p, e.clientX, e.clientY, now)
     down = null
     if (p.dragging) endDrag(coast)
-    else if (now - p.start >= holdMs) point(p.x, p.y, true)
+    else if (now - p.start >= holdMs) point(p.x, p.y, true, p.mouse)
     else if (p.second) reset()
-    else tap = { x: p.x, y: p.y, t: now, timer: setTimeout(commit, doubleMs) }
+    else tap = { x: p.x, y: p.y, mouse: p.mouse, t: now, timer: setTimeout(commit, doubleMs) }
   }
 
   // Window capture sees forwarded mouse events even when the host targets

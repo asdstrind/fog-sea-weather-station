@@ -4,7 +4,7 @@ import { common, surf } from './climate.js'
 // Project the two axes of each anisotropic kernel through the camera. Depth
 // remains that of the tilted quad. We blend onto a solid z-buffered core, so
 // the sampling rate can fall well below one splat per output pixel.
-function cloud(u, attributes, body, additive = false) {
+export function cloud(u, attributes, body, additive = false, params = '') {
   const quad = new T.PlaneGeometry(2, 2),
     geo = new T.InstancedBufferGeometry()
   geo.setIndex(quad.index)
@@ -25,6 +25,7 @@ function cloud(u, attributes, body, additive = false) {
       common +
       surf +
       declaration +
+      params +
       /* glsl */ `
       varying vec2 s;
       varying vec4 tint;
@@ -140,7 +141,8 @@ export function patina(u, geo) {
     ex=eyeX*ax+eyeY*ay+eyeZ*az;
     ey=eyeY*by+eyeZ*bz;
     tint=pigment; bias=.021;
-    tint.rgb*=.861+.194*max(.0,dot(n,sun))-.092*mist;
+    tint.rgb*=skyFill()*(.825+.194*max(.0,dot(n,sun))-.092*squall);
+    tint.a*=1.-.89*mantle*sat(n.y);
     tint.rgb+=honey*beamHit(pos)*.35;
     tint.a*=smoothstep(-.18,.12,dot(n,-normalize(ray)));
   `
@@ -165,7 +167,7 @@ export function spray(u, edges) {
     float wavelet=.5+.5*sin(1.91*uTime+dot(p,vec2(.7,.33)));
     float impact=smoothstep(-.235,.798,sw.x+.32*wavelet);
     float age=fract(uTime*(.72+code.z*.61)+code.x);
-    float impulse=(.36+impact)*(.51+code.y*.5)*(.78+.23*source.z);
+    float impulse=(.36+impact)*(.51+code.y*.5)*(.78+.23*source.z)*.94;
     vec2 drift=(source.zw*(.15+.86*code.w)+vec2(-.59,.15)*wind)*age*impulse;
     p+=drift;
     float y=sw.x-.142+age*(1.-age)*5.4*impulse*code.z;
@@ -174,7 +176,7 @@ export function spray(u, edges) {
     float radius=(.044+code.y*.126)*(1.+fineSpray*1.5*age);
     ex=eyeX*radius;
     ey=eyeY*radius*(.64+.61*code.x);
-    tint=vec4(mix(vec3(.59,.863,.87),vec3(1.,1.,.96),code.w),
+    tint=vec4(frothHue()*mix(vec3(.59,.863,.87),vec3(1.,1.,.96),code.w)+vec3(.01,.251,.23)*(1.-daylight)*impact,
               (1.-age*age)*(.35+impact*.81)*(1.-fineSpray*.58));
   `
   )
@@ -200,7 +202,7 @@ export function spindrift(u) {
     pos=vec3(p.x,sw.x+.028,p.y);
     ex=vec3(-1.,dot(sw.yz,vec2(-1.,.43)),.43)*len;
     ey=vec3(.43,sw.z,1.)*(.088+.134*key.w);
-    tint=vec4(mix(vec3(.293,.633,.694),vec3(.788,.97,.98),sat(strength)),sat(strength)*(.3+.62*key.w));
+    tint=vec4(frothHue()*mix(vec3(.293,.633,.694),vec3(.788,.97,.98),sat(strength)),sat(strength)*(.3+.62*key.w));
   `
   )
 }
@@ -240,36 +242,81 @@ export function haze(u) {
     ey=eyeY*(.11+.216*wide);
     float lit=beamHit(q);
     vec3 shade=mix(vec3(.427,.622,.704),vec3(.816,.9,.917),f);
-    tint=vec4(shade+honey*lit,a*(.109+.15*(1.-dust.w))*(.75+.67*mist+lit));
+    shade*=skyFill()*(.839+.134*golden);
+    tint=vec4(shade+honey*lit,a*(.109+.15*(1.-dust.w))*(.035+2.16*seaMist+lit));
   `
   )
 }
 
-// Fine salt spray carried through the searchlight.
+// Sea salt catches light in the air between the observer and the beam.
 export function sprayAir(u) {
   const data = [],
     rand = random(138)
-  for (let i = 0; i < 6200; i++) data.push(rand(), rand(), rand(), rand())
+  for (let i = 0; i < 6100; i++) data.push(rand(), rand(), rand(), rand())
   return cloud(
     u,
     { grain: [4, data] },
     /* glsl */ `
     vec3 q=mod(grain.xyz*vec3(65.,24.,65.)+vec3(-1.16*travel,-.335*uTime,.286*travel),
-               vec3(65.,24.,65.))-vec3(32.5,0.,32.5);
+              vec3(65.,24.,65.))-vec3(32.5,0.,32.5);
     q.y+=.37*sin(q.x*1.3+q.z*.771+travel);
     float d=length(cameraPosition-q);
     float lit=beamHit(q);
+    float salt=.141+.362*seaMist;
     float w=pow(fract(grain.w*7.24),2.);
     float radius=.023+.059*w;
     float rim=smoothstep(0.,.91,q.y)*(1.-smoothstep(21.,24.,q.y));
     float a=rim*smoothstep(5.5,18.,d)*(.116+.36*w);
-    a*=(.44+2.42*lit)*(.58+.42*wind);
+    a*=(salt+2.42*lit)*(.58+.42*wind);
     pos=q;
     ex=eyeX*radius;
     ey=eyeY*radius;
-    tint=vec4(vec3(.717,.868,.951)+honey*lit,sat(a));
+    tint=vec4(vec3(.717,.868,.951)*skyFill()+honey*lit,sat(a));
   `
   )
+}
+
+// Wind is integrated, gravity independent. Flakes tumble independently
+// and their near-camera layer wraps in space as the eye travels.
+export function snowfall(u) {
+  const data = [],
+    rand = random(1889)
+  for (let i = 0; i < 23520; i++) data.push(rand(), rand(), rand(), rand())
+  const m = cloud(
+    u,
+    { seed: [4, data] },
+    /* glsl */ `
+    vec3 centre=cameraPosition*.465;
+    vec3 extent=vec3(86.,39.,86.);
+    float mass=fract(seed.w*16.253);
+    float size=sq(seed.w);
+    float rate=1.13+mass;
+    vec3 flow=vec3(-1.41*travel,-.863*uTime,.354*travel)*rate;
+    vec3 q=mod(seed.xyz*extent+flow-centre,extent)-extent*.5;
+    float border=1.-smoothstep(.422,.5,max(max(abs(q.x)/extent.x,abs(q.z)/extent.z),abs(q.y)/extent.y));
+    q+=centre;
+    float phase=seed.z*49.+uTime*(1.614+1.36*mass);
+    float tumble=sin(phase+q.x*.184+q.z*.061);
+    q+=vec3(.28*tumble,.122*cos(phase*1.3),.269*cos(phase*.863));
+    q.x+=.65*sin(.71*q.y+.11*q.z+travel*.74);
+    float d=length(cameraPosition-q);
+    float home=max(.01,ceiling(q.xz));
+    float a=border*smoothstep(1.7,7.6,d)*smoothstep(.0,.28,q.y-home);
+    float lit=beamHit(q);
+    float scale=clamp(d*.016,.31,1.18);
+    float radius=(.057+.098*size)*(.49+.51*scale);
+    a*=smoothstep(0.,.164,snowfall-.84*fract(seed.w*83.927));
+    a*=(.59+.54*size)*(.64+.36*scale);
+    pos=q;
+    ex=eyeX*radius;
+    ey=(eyeY*(.62+.51*abs(tumble))+.26*tumble*eyeX)*radius;
+    vec3 light=vec3(.985,.99,1.)*(.41+.567*skyFill());
+    light+=lit*vec3(1.,.775,.434);
+    tint=vec4(light,sat(a*(.89+lit*.81)));
+  `
+  )
+  m.renderOrder = 41
+  return m
 }
 
 export function halos(u, lamps) {
@@ -288,7 +335,7 @@ export function halos(u, lamps) {
     ex=eyeX*spec.x*.62;
     ey=eyeY*spec.x*.62;
     bias=.092;
-    tint=vec4(hue,(spec.y>1.5?.265:.575)*circuit(spec.y));
+    tint=vec4(hue,((spec.y>1.5 && spec.y<2.5)?.245:.564)*circuit(spec.y));
   `,
     true
   )

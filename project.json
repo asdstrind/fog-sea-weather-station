@@ -2,7 +2,7 @@
   "title": "雾海气象站 · The Weather Station — Free",
   "type": "web",
   "file": "index.html",
-  "description": "固定雾夜。按住左键拖动环视，点海面引导探照灯，双击复位。\nA foggy night. Drag to orbit, click the water to aim the beam, double-click to reset.",
+  "description": "单击雷达切换昼夜，单击风袋切换晴雪。左键拖动环视，点海面看海豚或引导探照灯。时间和天气自动记在本机，启动时镜头归位。双击恢复初始视角和晴朗夜晚。\nClick the radar dish for day or night and the windsock for clear skies or snow. Drag to orbit. Click open water for dolphins or the searchlight. Time and weather are saved locally. The camera starts at its original angle. Double-click to restore the opening view and clear night.",
   "preview": "preview.png",
   "visibility": "private"
 }

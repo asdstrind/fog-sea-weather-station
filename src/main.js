@@ -1,14 +1,19 @@
 import { T, group, bake, v } from './kit.js'
-import { conditions, noiseTile, updateClimate } from './climate.js'
+import { noiseTile, updateClimate } from './climate.js'
+import { almanacClock } from './almanac.js'
+import { interaction } from './interaction.js'
+import { wallpaper } from './wallpaper.js'
 import { deck } from './deck.js'
 import { station } from './station.js'
 import { instruments } from './instruments.js'
 import { reef } from './reef.js'
 import { atmosphere } from './atmosphere.js'
 import { surface, ocean, sunCamera } from './surfaces.js'
-import { patina, spindrift, halos, spray, haze, sprayAir } from './splats.js'
-import { wallpaper } from './wallpaper.js'
+import { patina, spindrift, halos, spray, haze, sprayAir, snowfall } from './splats.js'
 import { orbit } from './orbit.js'
+import { passage } from './passage.js'
+import { snowpack } from './snow.js'
+import { exhaust, gutters } from './weather-detail.js'
 
 const canvas = document.querySelector('canvas')
 const renderer = new T.WebGLRenderer({
@@ -20,12 +25,13 @@ const renderer = new T.WebGLRenderer({
 const gl = renderer.getContext()
 renderer.info.autoReset = false
 renderer.autoClear = false
-const options = new URLSearchParams(location.search)
-const test = options.has('test')
-const paused = test && !options.has('live')
 const camera = new T.PerspectiveCamera(34, 1, 0.3, 350)
 const virtual = new T.PerspectiveCamera(),
   key = sunCamera()
+const overhead = new T.OrthographicCamera(-20, 20, 20, -20, 0.1, 40)
+overhead.position.y = 30
+overhead.up.set(0, 0, -1)
+overhead.lookAt(0, 0, 0)
 const lampView = new T.PerspectiveCamera(31, 1, 0.22, 108),
   lampAxis = v()
 const screen = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)
@@ -40,9 +46,12 @@ const rt = (w, h, depth = false) =>
     depthTexture: depth ? new T.DepthTexture(w, h, T.UnsignedIntType) : null
   })
 const shadow = rt(1280, 1280, true),
+  roofline = rt(768, 768, true),
   film = rt(1, 1, true),
+  softLight = rt(1, 1),
+  airField = rt(1, 1),
   bloom = rt(1, 1)
-film.samples = Math.min(test && options.has('aa') ? Number(options.get('aa')) : 4, gl.getParameter(gl.MAX_SAMPLES))
+film.samples = Math.min(4, gl.getParameter(gl.MAX_SAMPLES))
 const reflection = new T.WebGLRenderTarget(1, 1),
   flakes = rt(1, 1),
   lampShadow = rt(144, 144, true)
@@ -56,11 +65,20 @@ const u = Object.fromEntries(
     uTime: 0,
     uAir: new T.Vector4(),
     uPulse: 1,
+    uClock: new T.Vector4(),
+    uFront: new T.Vector4(),
+    uOcean: new T.Vector4(),
+    uSun: v(),
+    uBody: v(),
+    uCeiling: roofline.depthTexture,
+    uTemperature: 12,
+    uWet: 0,
+    uWakes: Array.from({ length: 5 }, () => new T.Vector4(0, 0, 100, 0)),
+    uActive: false,
     uNoise: noiseTile(),
     uSource: v(),
     uDir: v(),
     uBathy: shore.map,
-    uMirror: 0,
     uSize: new T.Vector2(),
     uShadow: shadow.depthTexture,
     uShadowM: lightView,
@@ -75,20 +93,47 @@ const u = Object.fromEntries(
     uRange: 54,
     uFilm: film.texture,
     uDepth: film.depthTexture,
-    uBloom: bloom.texture
+    uBloom: bloom.texture,
+    uLight: softLight.texture,
+    uAirField: airField.texture
   }).map(([k, value]) => [k, { value }])
 )
+// Keep the discard on the far side of the sea plane out of the main
+// shader so the driver can reject hidden fragments before shading.
+const mirrored = surface(u, true)
 const main = bake(structures, surface(u), lamps)
+// Use the same vertex transform for both passes. Hidden inner walls,
+// fasteners and rock facets can then be rejected before material shading.
+const prepass = new T.Mesh(
+  main.geometry,
+  new T.ShaderMaterial({
+    side: T.DoubleSide,
+    colorWrite: false,
+    vertexColors: true,
+    vertexShader: main.material.vertexShader,
+    fragmentShader: 'void main(){gl_FragColor=vec4(0.);}'
+  })
+)
+prepass.renderOrder = -2
+world.add(prepass)
 const sea = ocean(u)
-world.add(sea)
+const ice = snowpack(main.material)
+world.add(sea, ice.mesh)
 const stars = halos(u, lamps)
 world.add(stars.mesh)
 effects.add(patina(u, main.geometry), spindrift(u), spray(u, shore.edge), haze(u), sprayAir(u))
+const snow = snowfall(u)
+const runoff = gutters(u)
+effects.add(snow, exhaust(u), runoff)
 const post = atmosphere(u)
 let elapsed = 0,
   count = 0,
   lastShadow = -1
-const controls = orbit(canvas, camera, () => elapsed, structures)
+const climate = almanacClock()
+const measure = () => elapsed
+const visitors = passage({ u, camera, map: shore.map, world, effects, material: main.material })
+const actions = interaction({ climate, measure, structures, surfacing: visitors.touch })
+const controls = orbit(canvas, camera, measure, actions)
 
 function resize() {
   const width = Math.max(1, innerWidth),
@@ -107,12 +152,11 @@ function resize() {
   flakes.setSize(w, h)
   reflection.setSize(Math.ceil(w * 0.457), Math.ceil(h * 0.457))
   bloom.setSize(Math.ceil(w * 0.25), Math.ceil(h * 0.25))
+  softLight.setSize(bloom.width, bloom.height)
+  airField.setSize(Math.ceil(w * 0.5), Math.ceil(h * 0.5))
   u.uSize.value.set(w, h)
 }
-addEventListener('resize', () => {
-  resize()
-  if (paused) draw(elapsed)
-})
+addEventListener('resize', resize)
 resize()
 function pass(target, scene, cam, clear = 0, alpha = 0) {
   renderer.setRenderTarget(target)
@@ -121,17 +165,37 @@ function pass(target, scene, cam, clear = 0, alpha = 0) {
   renderer.render(scene, cam)
 }
 function draw(t, dt = 0) {
-  const w = conditions(t)
+  const w = climate.sample(t, dt)
   u.uRange.value = controls.update(dt, t, w)
   updateClimate(u, t, w)
+  snow.visible = w.snow > 0.004
+  runoff.visible = w.wet > 0.1
+  visitors.update(t)
+  ice.update(w.cover)
   spin(t, w)
   light(t, w)
   structures.updateMatrixWorld()
   stars.update()
   renderer.info.reset()
   u.uInv.value.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse)
-  sea.visible = stars.mesh.visible = false
-  if (paused || lastShadow < 0 || Math.abs(t - lastShadow) > 0.16) {
+  prepass.visible = sea.visible = stars.mesh.visible = false
+  if (lastShadow < 0) {
+    // Static precipitation mask. Moving instruments and sea are absent.
+    const fixed = new T.Scene()
+    fixed.add(new T.Mesh(main.geometry, depthMat))
+    pass(roofline, fixed, overhead)
+    fixed.clear()
+  }
+  if (
+    lastShadow < 0 ||
+    u.uActive.value ||
+    Math.abs(t - lastShadow) > 0.16 ||
+    Math.abs(key.position.y - 4 - w.sun.y * 42) > 0.22
+  ) {
+    key.position.copy(w.sun).multiplyScalar(42).y += 4
+    key.lookAt(0, 4, 0)
+    key.updateMatrixWorld()
+    lightView.multiplyMatrices(key.projectionMatrix, key.matrixWorldInverse)
     world.overrideMaterial = depthMat
     pass(shadow, world, key)
     world.overrideMaterial = null
@@ -139,7 +203,7 @@ function draw(t, dt = 0) {
   }
   // In its ordinary arc the lamp looks over open water. On a user turn it
   // can fall across the pitched roof, mast or crane and needs its own shadow.
-  u.uBlocked.value = w.dip > 0.45 || u.uDir.value.x < 0.23
+  u.uBlocked.value = w.lamp > 0.002 && (w.dip > 0.45 || u.uDir.value.x < 0.23)
   if (u.uBlocked.value) {
     lampView.position.copy(u.uSource.value)
     lampView.lookAt(lampAxis.copy(lampView.position).add(u.uDir.value))
@@ -158,57 +222,37 @@ function draw(t, dt = 0) {
   virtual.lookAt(forward.add(virtual.position))
   virtual.updateMatrixWorld()
   u.uMirrorM.value.multiplyMatrices(virtual.projectionMatrix, virtual.matrixWorldInverse)
-  u.uMirror.value = 1
+  world.overrideMaterial = mirrored
   pass(reflection, world, virtual)
-  u.uMirror.value = 0
-  sea.visible = stars.mesh.visible = true
+  world.overrideMaterial = null
+  prepass.visible = sea.visible = stars.mesh.visible = true
   pass(film, world, camera, 0xafcacc)
   // Resolve MSAA once for the steelwork. Test fragments of the translucent
   // kernels against that depth at one sample per art pixel.
   pass(flakes, effects, camera)
   pass(bloom, post.glow, screen)
+  pass(softLight, post.softLight, screen)
+  pass(airField, post.airField, screen)
   pass(null, post.finish, screen)
   count++
+}
+function prepareWeather() {
+  // Link the hidden snow and runoff programs before their first use.
+  // Use the same colour space and render target as the live effects pass.
+  if (gl.isContextLost() || desktop.stopped()) return
+  renderer.setRenderTarget(flakes)
+  renderer.compile(effects, camera)
+  renderer.setRenderTarget(null)
 }
 function frame(dt) {
   elapsed += dt
   draw(elapsed, dt)
+  if (count === 1) {
+    if (window.requestIdleCallback) window.requestIdleCallback(prepareWeather, { timeout: 1560 })
+    else setTimeout(prepareWeather, 940)
+  }
 }
-const desktop = wallpaper({ animate: !paused, draw: frame, controls })
+const desktop = wallpaper({ animate: true, draw: frame, controls })
 canvas.addEventListener('webglcontextrestored', () => {
   lastShadow = -1
 })
-if (test)
-  window.station = {
-    render(t, pose = {}) {
-      controls.pose(pose)
-      elapsed = t
-      draw(t, 0)
-    },
-    advance(seconds, frames = 1) {
-      if (!paused) throw Error('advance requires test mode')
-      for (let i = 0; i < frames; i++) frame(seconds / frames)
-    },
-    info() {
-      const { calls, triangles } = renderer.info.render
-      const ext = gl.getExtension('WEBGL_debug_renderer_info')
-      return {
-        gpu: gl.getParameter(ext?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER),
-        error: gl.getError(),
-        size: [canvas.width, canvas.height],
-        count,
-        calls,
-        triangles,
-        elapsed,
-        pose: controls.state,
-        beam: u.uDir.value.toArray(),
-        wind: u.uAir.value.y,
-        mist: u.uAir.value.z,
-        host: desktop.state(),
-        resources: { ...renderer.info.memory },
-        kernels: [...effects.children, stars.mesh].map((m) => m.geometry.instanceCount),
-        solids: main.geometry.index.count / 3
-      }
-    }
-  }
-if (paused) draw(0)

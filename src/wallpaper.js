@@ -36,8 +36,8 @@ export function wallpaper({ animate, draw, controls }) {
       ticket = requestAnimationFrame(tick)
     }
   }
-  // The host announces both callbacks once, after the document loads.
-  window.wallpaperPropertyListener = {
+  // The downloadable wallpaper runs from disk. Pages needs no host API.
+  if (location.protocol === 'file:') window.wallpaperPropertyListener = {
     applyGeneralProperties(properties) {
       const limit = Number(properties?.fps)
       if (Number.isFinite(limit) && limit > 0) {
@@ -65,6 +65,7 @@ export function wallpaper({ animate, draw, controls }) {
   })
   sync()
   return {
+    stopped: blocked,
     state: () => ({ fps, paused, hidden, lost, running })
   }
 }
