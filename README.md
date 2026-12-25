@@ -38,30 +38,37 @@
 
 以上四张图均来自免费版的浏览器实拍。点击图片可看原图。
 
-## 动态展示
+## 雪中的日出与日落
+
+先点风袋，让雪盖住屋顶。再点雷达，看金色晨光从海面升起。等天亮后再点一次，晚霞会映在浪尖和积雪的屋檐上。
 
 <p align="center">
-  <img src="media/free-searchlight.gif" width="100%" alt="夜里，探照灯在海面落下暖光，浪花拍上礁石，雷达缓缓转动。">
+  <img src="media/snow-light.webp" width="100%" alt="雪中的气象站从蓝色夜海过渡到金色清晨，晚霞随后映红雪片和海面。">
 </p>
 
-| 海豚跃出水面 | 屋顶积雪消融 |
+雪天的雾更薄了。近处能看清礁石间的白浪和栈桥上的雪，远海仍有一层薄雾。晨光和晚霞只在昼夜切换时出现。
+
+| 白天点海面 | 夜里点海面 |
 | :---: | :---: |
-| ![两只海豚先后跃起，留下两圈涟漪](media/pro-dolphins.gif) | ![雪层渐渐融化，红色屋顶重新露出](media/pro-snowmelt.gif) |
+| ![两只海豚接连跃出海面](media/dolphins.webp) | ![探照灯转向海面，再恢复巡扫](media/searchlight.webp) |
 
-<p align="center">
-  <img src="media/pro-day-cycle.gif" width="100%" alt="天色从晚霞转入月夜，晨光过后海面重新亮起。">
-</p>
+<details>
+<summary>放晴后，屋顶的雪多久会融化？</summary>
 
-探照灯动图来自早期免费版。海豚、融雪与昼夜动图沿用桌面版逐帧渲染的画面，其中融雪和昼夜变化做了加速。晨光和晚霞会在昼夜过渡中短暂出现。
+再点一次风袋切回晴天。雪不会立刻消失，红屋顶会在几十秒里慢慢露出来。
+
+<p align="center"><img src="media/thaw.webp" width="512" alt="积雪沿屋脊和屋檐渐渐退去，红色屋顶重新露出。"></p>
+
+</details>
+
+本节动图全部录自当前免费版。探照灯和融雪分别以两倍和八倍速度播放。
 
 <details>
 <summary>早期作品存档</summary>
 
-[原版雾夜静帧](media/fog-night.png)记录了早期免费版的开场构图。下列两段桌面版动图保留作美术参考。免费版无法单独选择晨雾或暴雨。
+[原版雾夜](media/fog-night.png) · [探照灯](media/free-searchlight.gif) · [海豚](media/pro-dolphins.gif) · [融雪](media/pro-snowmelt.gif) · [昼夜变化](media/pro-day-cycle.gif)
 
-| 晨雾 | 暴雨 |
-| :---: | :---: |
-| ![阳光穿过雾带](media/pro-morning-mist.gif) | ![闪电照亮远处的浪尖](media/pro-storm.gif) |
+[晨雾](media/pro-morning-mist.gif)和[暴雨](media/pro-storm.gif)是早期桌面版的画面，免费版只提供晴天与雪天。
 
 </details>
 

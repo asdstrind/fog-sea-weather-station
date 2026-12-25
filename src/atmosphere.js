@@ -135,7 +135,7 @@ export function atmosphere(u) {
     vec3 mistColor(vec3 ray) {
       float horizon=sq(sat(1.-abs(ray.y)));
       float path=sat(dot(normalize(ray.xz),normalize(sun.xz)));
-      float amber=golden*(1.-overcast*.76);
+      float amber=golden*(1.-overcast*.76+.21*snowfall);
       vec3 blue=mix(vec3(.068,.128,.256),vec3(.265,.509,.655),daylight);
       vec3 pearl=mix(vec3(.185,.317,.52),vec3(.749,.865,.888),daylight);
       vec3 a=mix(blue,pearl,horizon);
@@ -146,8 +146,14 @@ export function atmosphere(u) {
       twilight+=vec3(.053,-.103,-.042)*dusk*horizon*(.55+.45*path);
       a=mix(a,twilight,amber);
       a+=keyHue()*(.144+amber*.436)*(pow(path,8.)+.68*pow(path,46.))*(1.-.831*overcast);
-      a=mix(a,mix(vec3(.205,.312,.433),vec3(.743,.826,.864),daylight),.33*seaMist+.407*snowfall);
+      a=mix(a,mix(vec3(.205,.312,.433),vec3(.743,.826,.864),daylight),.33*seaMist+.16*snowfall*(1.-golden));
       a*=1.-overcast*.21;
+      // The gap in the clouds and its reflection share the sun's bearing.
+      float breakLight=pow(path,18.)*(.42+.58*pow(path,56.));
+      float edge=snowfall*golden;
+      a=mix(a,vec3(.338,.356,.562),edge*(1.-pow(path,4.))*.48);
+      a+=edge*(goldenHue()+vec3(.22,.23,.1))*.29*breakLight*horizon;
+      a+=vec3(.129,.158,.176)*breakLight*snowfall*daylight*(1.-golden)*horizon;
       // Keep the final sky-fill step before quantization. Its intensity is
       // zero here, but folding the step into the multiply changes rounding.
       a+=vec3(.543,.567,.689)*uOcean.z;
@@ -220,7 +226,9 @@ export function atmosphere(u) {
       float fleece=layerNoise(cloud*vec3(1.89,.55,1.43));
       float rime=layerNoise(cloud*vec3(3.17,1.4,3.17));
       float billow=.57*rolling+.27*fleece+.16*rime;
-      float cirrus=smoothstep(-4.,34.,dist-uRange);
+      // Keep the cloud banks above the mast. Thin them near the horizon.
+      float skyward=smoothstep(-.035,.21,ray.y);
+      float cirrus=smoothstep(-4.,34.,dist-uRange)*(1.-snowfall*(.72-.27*skyward));
       float ceilingCloud=layerNoise(cloud*vec3(1.43,.518,1.508)+vec3(0.,7.31,0.));
       float bank=smoothstep(.285,.728,ceilingCloud-.13*clearAir);
       float anvil=smoothstep(.412,.584,.46*rolling+.27*rime+.27*ceilingCloud);
@@ -229,6 +237,18 @@ export function atmosphere(u) {
       air+=vec3(.115,.136,.149)*(cloudLight-.5)*cirrus*(.52+.48*daylight);
       air=mix(air,air*vec3(.893,.976,1.076),clearAir*daylight*(1.-golden));
       air+=keyHue()*.063*cirrus*smoothstep(.46,.51,billow)*(1.-overcast);
+      if(snowfall>.001){
+        vec3 drift=cloud*vec3(.64,2.21,.64);
+        drift.y+=2.6*(rolling-.5)+1.26*(fleece-.5);
+        float shelf=layerNoise(drift+vec3(4.9,21.,3.));
+        float stripe=smoothstep(.36,.83,.69*shelf+.31*billow);
+        float glowLine=smoothstep(.26,.53,stripe)*(1.-smoothstep(.53,.75,stripe));
+        float sunward=sat(dot(normalize(ray.xz),normalize(sun.xz)));
+        float warmth=golden*(.11+.89*pow(sunward,7.));
+        vec3 rim=keyHue()*(.029+.099*warmth)*glowLine;
+        vec3 shadowTint=vec3(.111,.079,.033)*(.47+.53*daylight);
+        air+=snowfall*(rim-shadowTint*stripe)*(.44+.56*skyward);
+      }
       if(ray.y>0. && z>170.)air=heavens(ray,air,billow);
       vec4 cache=texture2D(uAirField,st);
       float water=min(121.,uEye.y/max(.0001,-ray.y));
@@ -240,7 +260,8 @@ export function atmosphere(u) {
       thickness+=smoothstep(.497,.8,veil)*.21*(1.-smoothstep(1.,12.,P.y));
       float optical=(.0029+.0054*squall+.0049*seaMist)*depth
           +thickness*(.13+1.43*seaMist)+end*(1.53+seaMist);
-      float haze=mix(1.-exp(-optical),1.,smoothstep(110.+21.*clearAir,156.,dist));
+      optical*=1.-snowfall*.46;
+      float haze=mix(1.-exp(-optical),1.,smoothstep(110.+21.*clearAir+14.*snowfall,156.,dist));
       vec4 splats=texture2D(uFlakes,st);
       vec3 base=texture2D(uFilm,st).rgb;
       vec2 one=1./uSize;
@@ -250,6 +271,8 @@ export function atmosphere(u) {
       color*=obscurance(z);
       color+=texture2D(uLight,st).rgb*((.32+.213*windowsOn)/.75);
       color=mix(color,air,haze);
+      // Nearby flakes should stay legible even where depth samples distant water.
+      color+=(splats.rgb-splats.a*air)*haze*smoothstep(66.,118.,dist)*(.71*snowfall);
       color+=keyHue()*shafts*(.363+.65*daylight)*(1.-haze*.4);
       color+=vec3(1.,.591,.213)*pillar(ray,dist)*.759*(1.-haze*.64);
       vec2 frame=st-.5;

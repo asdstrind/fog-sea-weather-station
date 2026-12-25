@@ -38,30 +38,37 @@ Reopen the wallpaper in the same browser profile or Wallpaper Engine environment
 
 These four stills were captured in the free edition running in a browser. Click a still to view it at full size.
 
-## In motion
+## Sunrise and sunset in the snow
+
+Click the windsock and let the roof turn white. Click the dish to watch the first streak of gold cross the water. Once it’s daylight, click again to catch the last pink light on the waves and snowy eaves.
 
 <p align="center">
-  <img src="media/free-searchlight.gif" width="100%" alt="The searchlight moves over the water as waves break on the reef and the radar dish turns.">
+  <img src="media/snow-light.webp" width="100%" alt="Snow falls through a golden sunrise and a rose-coloured sunset over the station.">
 </p>
 
-| Dolphins | Snowmelt |
+Lighter mist during snowfall reveals white water between the rocks and snow on the walkway. A little haze still hangs over the distant sea. Dawn and dusk appear briefly as you switch between day and night.
+
+| Click the water by day | Click the water at night |
 | :---: | :---: |
-| ![Two dolphins leap and leave rings on the water](media/pro-dolphins.gif) | ![The red roof reappears as the snow melts](media/pro-snowmelt.gif) |
+| ![Two dolphins surface in succession](media/dolphins.webp) | ![The searchlight turns, holds its aim and resumes its sweep](media/searchlight.webp) |
 
-<p align="center">
-  <img src="media/pro-day-cycle.gif" width="100%" alt="The last glow of sunset gives way to moonlight, then morning light returns across the sea.">
-</p>
+<details>
+<summary>How long does the snow stay on the roof?</summary>
 
-The searchlight clip comes from the earlier free edition. The dolphins, snowmelt and light transitions were rendered frame by frame in the desktop edition. Snowmelt and the passage of daylight are sped up. Dawn and sunset appear briefly as the light changes.
+Click the windsock again to clear the sky. The snow lingers for half a minute or so as the red roof gradually comes back into view.
+
+<p align="center"><img src="media/thaw.webp" width="512" alt="The snow recedes and the red roof reappears."></p>
+
+</details>
+
+All four clips were captured in the current free edition. The searchlight plays at twice normal speed and the thaw at eight times normal speed.
 
 <details>
 <summary>From the art archive</summary>
 
-The [original misty night](media/fog-night.png) shows the opening view of the earlier free edition. The two desktop clips below are preserved as visual studies. Morning mist and storms are unavailable as separate choices in the free edition.
+[Original misty night](media/fog-night.png) · [Searchlight](media/free-searchlight.gif) · [Dolphins](media/pro-dolphins.gif) · [Snowmelt](media/pro-snowmelt.gif) · [Day and night](media/pro-day-cycle.gif)
 
-| Morning mist | Storm |
-| :---: | :---: |
-| ![Sunlight breaks through banks of mist](media/pro-morning-mist.gif) | ![Lightning catches the tips of distant waves](media/pro-storm.gif) |
+[Morning mist](media/pro-morning-mist.gif) and [storms](media/pro-storm.gif) appear here as studies from an earlier desktop edition. The free edition offers clear skies and snow.
 
 </details>
 

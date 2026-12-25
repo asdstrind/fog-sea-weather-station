@@ -71,6 +71,21 @@ test('light eases across the horizon and repeated clicks follow the requested st
   check(advance(10), 12, 1)
 })
 
+test('snow keeps the sea visible and the same sky through the light transition', () => {
+  const { sky, advance } = scene()
+  const clear = sky.value
+  sky.toggleWeather()
+  const night = advance(30)
+  assert.equal(night.cover, 1)
+  assert.ok(night.fog > clear.fog && night.fog < 0.12)
+  assert.ok(night.cloud > clear.cloud && night.cloud < 0.37)
+  sky.toggleDay()
+  const day = advance(7)
+  check(day, 12, 1)
+  assert.ok(Math.abs(night.fog - day.fog) < 0.00001)
+  assert.ok(Math.abs(night.cloud - day.cloud) < 0.00001)
+})
+
 test('snow persists across light changes and thaws gradually on clear or reset', () => {
   for (const leave of ['toggleWeather', 'reset']) {
     const { sky, advance } = scene()

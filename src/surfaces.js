@@ -163,6 +163,8 @@ export function surface(u, mirrored = false) {
         ice+=(1.-daylight)*vec3(.103,.116,.096)+honey*bounced*.584;
         color=mix(color,ice*(.923+.112*chips),deposit);
       }
+      float gleaming=snowfall*golden*sunlit*rim*sat(.43+dot(n,sun));
+      color+=sunTint*gleaming*(.38+.26*surfaceWater+.27*mantle);
       color+=vec3(1.,.64,.25)*beamHit(p)*.95;
       float em=F.x*circuit(F.y);
       if(F.x>.0){
@@ -317,12 +319,14 @@ export function ocean(u) {
         float flecks=pow(spec,227.)*smoothstep(.361,.666,grains.g);
         vec3 tint=keyHue();
         float dapple=(.64+.36*shadowCloud)*(.06+.94*clearSky*clearSky);
+        dapple+=snowfall*(.205*daylight+.21*golden)*(.36+.64*shadowCloud);
         water+=tint*(glint*(.118+.309*grains.g)+1.063*flecks)*shadow*dapple;
         // The low sun picks up long, horizontal facets before individual
         // specular peaks. Below the clouds only a broken path remains.
         float lane=sat(dot(normalize(-V.xz),normalize(sun.xz)));
         float path=pow(lane,31.)*sq(1.-V.y*.73);
         water+=tint*path*shadow*dapple*(.058+.39*golden)*(.33+.94*fleck);
+        water+=tint*path*shadow*golden*snowfall*(.16+.34*smoothstep(.43,.68,fleck))*(.35+.65*crest);
         float amount;
         vec3 mirror=reflected(P,chop,amount);
         water=mix(water,mirror*vec3(.81,.933,1.),amount*(.38+.32*fresnel));

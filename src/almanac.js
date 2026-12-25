@@ -7,7 +7,7 @@ const clamp = (x) => T.MathUtils.clamp(x, 0, 1)
 const smooth = T.MathUtils.smoothstep
 const DAY = 12, NIGHT = 0
 const clear = { cloud: 0.075, fog: 0.086, snow: 0, windMs: 4.8, temp: 17 }
-const snow = { cloud: 0.82, fog: 0.63, snow: 1, windMs: 7.3, temp: -6 }
+const snow = { cloud: 0.36, fog: 0.118, snow: 1, windMs: 7.3, temp: -6 }
 const fields = Object.keys(clear)
 
 function sunAt(hour, front) {

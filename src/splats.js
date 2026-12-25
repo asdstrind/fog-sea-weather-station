@@ -311,6 +311,9 @@ export function snowfall(u) {
     ex=eyeX*radius;
     ey=(eyeY*(.62+.51*abs(tumble))+.26*tumble*eyeX)*radius;
     vec3 light=vec3(.985,.99,1.)*(.41+.567*skyFill());
+    float edgeLight=pow(sat(dot(normalize(q-cameraPosition),sun)),5.)*golden;
+    light+=goldenHue()*edgeLight*(.28+.36*size);
+    light*=1.+.072*daylight*size;
     light+=lit*vec3(1.,.775,.434);
     tint=vec4(light,sat(a*(.89+lit*.81)));
   `

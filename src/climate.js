@@ -109,7 +109,7 @@ float n3(vec3 p){
 vec3 goldenHue(){return mix(vec3(1.,.644,.313),vec3(1.,.331,.214),dusk);}
 vec3 keyHue(){
   vec3 hue=mix(vec3(.52,.723,.983),vec3(1.,.978,.866),daylight);
-  return mix(hue,1.19*goldenHue(),golden*(1.-.59*overcast));
+  return mix(hue,1.19*goldenHue(),golden*(1.-.59*overcast+.16*snowfall));
 }
 vec3 skyFill(){
   vec3 hue=mix(vec3(.328,.479,.699),vec3(1.102,1.153,1.143),daylight);
